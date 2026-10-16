@@ -15,6 +15,7 @@
     @stack('page-styles')
 </head>
 <body class="@yield('body-class')">
+@if(request()->routeIs('home'))
 <nav class="modern-nav" aria-label="Primary navigation">
     <div class="nav-container">
         <a class="logo-wrapper" href="{{ route('home') }}" aria-label="News Blog home">
@@ -52,6 +53,7 @@
         </ul>
     </div>
 </nav>
+@endif
 
 @if(session('success'))
     <div class="flash"><i class="fas fa-circle-check"></i><span>{{ session('success') }}</span></div>
