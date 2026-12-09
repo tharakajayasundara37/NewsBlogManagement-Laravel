@@ -4,6 +4,8 @@ define('LARAVEL_START', microtime(true));
 $storage = '/tmp/news-hub-storage';
 foreach (['framework/cache', 'framework/sessions', 'framework/views', 'logs'] as $directory) { if (! is_dir($storage.'/'.$directory)) mkdir($storage.'/'.$directory, 0777, true); }
 
+$hasMongo = ! empty(getenv('DB_URI') ?: ($_ENV['DB_URI'] ?? '') ?: getenv('MONGODB_URI') ?: ($_ENV['MONGODB_URI'] ?? ''));
+
 $runtimePaths = [
     'APP_MAINTENANCE_DRIVER' => 'file',
     'APP_CONFIG_CACHE' => '/tmp/news-hub-config.php',
@@ -16,10 +18,15 @@ $runtimePaths = [
     'FILESYSTEM_DISK' => 'local',
     'QUEUE_CONNECTION' => 'sync',
     'MAIL_MAILER' => 'log',
-    'SESSION_DRIVER' => 'mongodb',
+    'SESSION_DRIVER' => $hasMongo ? 'mongodb' : 'cookie',
     'SESSION_CONNECTION' => 'mongodb',
     'SESSION_LIFETIME' => '120',
 ];
+
+if (empty(getenv('APP_KEY') ?: ($_ENV['APP_KEY'] ?? ''))) {
+    $seed = getenv('VERCEL_PROJECT_PRODUCTION_URL') ?: getenv('VERCEL_URL') ?: __DIR__;
+    $runtimePaths['APP_KEY'] = 'base64:'.base64_encode(hash('sha256', 'newshub-'.$seed, true));
+}
 
 foreach ($runtimePaths as $name => $value) {
     putenv($name.'='.$value);
