@@ -4,7 +4,10 @@ define('LARAVEL_START', microtime(true));
 $storage = '/tmp/news-hub-storage';
 foreach (['framework/cache', 'framework/sessions', 'framework/views', 'logs'] as $directory) { if (! is_dir($storage.'/'.$directory)) mkdir($storage.'/'.$directory, 0777, true); }
 
-$hasMongo = ! empty(getenv('DB_URI') ?: ($_ENV['DB_URI'] ?? '') ?: getenv('MONGODB_URI') ?: ($_ENV['MONGODB_URI'] ?? ''));
+$dbUri = trim((string) (getenv('DB_URI') ?: ($_ENV['DB_URI'] ?? '') ?: getenv('MONGODB_URI') ?: ($_ENV['MONGODB_URI'] ?? '')));
+$hasRemoteMongo = $dbUri !== ''
+    && ! str_contains($dbUri, '127.0.0.1')
+    && ! str_contains($dbUri, 'localhost');
 
 $runtimePaths = [
     'APP_MAINTENANCE_DRIVER' => 'file',
@@ -18,7 +21,7 @@ $runtimePaths = [
     'FILESYSTEM_DISK' => 'local',
     'QUEUE_CONNECTION' => 'sync',
     'MAIL_MAILER' => 'log',
-    'SESSION_DRIVER' => $hasMongo ? 'mongodb' : 'cookie',
+    'SESSION_DRIVER' => $hasRemoteMongo ? 'mongodb' : 'cookie',
     'SESSION_CONNECTION' => 'mongodb',
     'SESSION_LIFETIME' => '120',
 ];
